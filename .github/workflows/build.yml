@@ -51,6 +51,20 @@ jobs:
             build/libs/*.jar
             !build/libs/*-sources.jar
 
+      - name: Start a real server with the mod (smoke test)
+        continue-on-error: true
+        run: |
+          mkdir -p run && echo "eula=true" > run/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\n' > run/server.properties
+          timeout 420 gradle runServer --args=nogui > server-run.log 2>&1 &
+          for i in $(seq 1 80); do
+            sleep 5
+            if grep -q "Done (" run/logs/latest.log 2>/dev/null; then echo "server started"; break; fi
+          done
+          sleep 5
+          pkill -f "net.fabricmc" || true
+          cp run/logs/latest.log server.log 2>/dev/null || cp server-run.log server.log
+
       - name: Publish build log, jar and texture preview to the build-log branch
         if: always()
         run: |
@@ -61,6 +75,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/textures.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/build/texture-preview.png" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/build/infusion-preview.png" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/server.log" . 2>/dev/null || true
           echo "${{ github.sha }} ${{ job.status }}" > status.txt
           mkdir -p jar && cp "$GITHUB_WORKSPACE"/build/libs/*.jar jar/ 2>/dev/null || true
           rm -f jar/*-sources.jar
