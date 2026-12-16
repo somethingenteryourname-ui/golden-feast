@@ -18,7 +18,7 @@ import zipfile
 from PIL import Image
 
 sys.path.insert(0, os.path.dirname(__file__))
-from foods import FOODS, CONTAINER  # noqa: E402
+from foods import FOODS, CONTAINER, INFUSE_FOODS, MATERIALS  # noqa: E402
 
 VERSION = "1.21.11"
 OUT = "src/main/resources/assets/goldenfeast/textures/item"
@@ -36,6 +36,18 @@ RAMP = [
 ]
 SHINE = (255, 255, 236)
 
+# neutral metal ramp for ore infusions: the game multiplies it by the ore's colour
+GRAY = [
+    (0.00, (40, 40, 42)),
+    (0.18, (84, 84, 88)),
+    (0.38, (130, 130, 136)),
+    (0.58, (178, 178, 184)),
+    (0.78, (216, 216, 220)),
+    (0.92, (240, 240, 242)),
+    (1.00, (255, 255, 255)),
+]
+INFUSED_OUT = "src/main/resources/assets/goldenfeast/textures/item/infused"
+
 
 def fetch_jar():
     def get(url):
@@ -49,13 +61,13 @@ def fetch_jar():
     return get(version["downloads"]["client"]["url"])
 
 
-def ramp(t):
+def ramp(t, stops=RAMP):
     t = min(1.0, max(0.0, t))
-    for (t0, c0), (t1, c1) in zip(RAMP, RAMP[1:]):
+    for (t0, c0), (t1, c1) in zip(stops, stops[1:]):
         if t <= t1:
             k = (t - t0) / (t1 - t0) if t1 > t0 else 0.0
             return tuple(c0[i] + (c1[i] - c0[i]) * k for i in range(3))
-    return RAMP[-1][1]
+    return stops[-1][1]
 
 
 def lum(p):
@@ -65,7 +77,7 @@ def lum(p):
     return 0.5 * l + 0.5 * max(p[0], p[1], p[2]) / 255.0
 
 
-def gild(img, container=None):
+def gild(img, container=None, stops=RAMP, warm=True, info=None):
     img = img.convert("RGBA")
     w, h = img.size
     src = img.load()
@@ -115,11 +127,12 @@ def gild(img, container=None):
 
         # keep a little of the original colour variety: warm parts go richer, cool parts paler
         warmth = (r - b) / 255.0
-        cr, cg, cb = ramp(t)
-        cg *= 1.0 - 0.07 * max(0.0, warmth)
-        cb *= 1.0 - 0.25 * max(0.0, warmth)
-        if warmth < 0:
-            cb = min(255, cb + 30 * -warmth)
+        cr, cg, cb = ramp(t, stops)
+        if warm:
+            cg *= 1.0 - 0.07 * max(0.0, warmth)
+            cb *= 1.0 - 0.25 * max(0.0, warmth)
+            if warmth < 0:
+                cb = min(255, cb + 30 * -warmth)
         tone[(x, y)] = t
         o[x, y] = (int(round(min(255, cr))), int(round(min(255, cg))), int(round(min(255, cb))), a)
 
@@ -136,7 +149,71 @@ def gild(img, container=None):
                 break
         for (x, y) in picked:
             o[x, y] = SHINE + (src[x, y][3],)
+    else:
+        picked = []
+    if info is not None:
+        info["cells"] = set(cells)
+        info["shine"] = set(picked)
     return out
+
+
+# fixed seed points for the marbled alloy pattern (same for every food, so it's stable)
+_rng = __import__("random").Random(7)
+_SEEDS = [(_rng.uniform(0, 16), _rng.uniform(0, 16)) for _ in range(30)]
+
+
+def band(x, y, n):
+    """Which ore colour a pixel gets in an n-ore mix: marbled patches like a real alloy."""
+    # slightly stretched distance gives veins that run diagonally, like ore streaks
+    best = min(range(len(_SEEDS)),
+               key=lambda i: (x - _SEEDS[i][0]) ** 2 + 0.6 * (y - _SEEDS[i][1]) ** 2 + 0.8 * (x - _SEEDS[i][0]) * (y - _SEEDS[i][1]))
+    return best % n
+
+
+def infused_layers(img, container=None):
+    """Silver version of the food split into the layers the item model tints."""
+    info = {}
+    metal = gild(img, container, stops=GRAY, warm=False, info=info)
+    w, h = metal.size
+    m = metal.load()
+    layers = {name: Image.new("RGBA", (w, h), (0, 0, 0, 0))
+              for name in ["full", "m2_0", "m2_1", "m3_0", "m3_1", "m3_2", "fixed"]}
+    px = {k: v.load() for k, v in layers.items()}
+    for y in range(h):
+        for x in range(w):
+            p = m[x, y]
+            if p[3] == 0:
+                continue
+            if (x, y) not in info["cells"] or (x, y) in info["shine"]:
+                px["fixed"][x, y] = p  # bowl, bottle and shine stay as they are
+                continue
+            px["full"][x, y] = p
+            px[f"m2_{band(x, y, 2)}"][x, y] = p
+            px[f"m3_{band(x, y, 3)}"][x, y] = p
+    return layers
+
+
+def tint(layer, color):
+    r, g, b = (color >> 16) & 255, (color >> 8) & 255, color & 255
+    out = layer.copy()
+    o = out.load()
+    for y in range(out.size[1]):
+        for x in range(out.size[0]):
+            p = o[x, y]
+            if p[3]:
+                o[x, y] = (p[0] * r // 255, p[1] * g // 255, p[2] * b // 255, p[3])
+    return out
+
+
+def render(layers, colors):
+    """What the game draws for a stack with these ore colours (for the preview)."""
+    n = len(colors)
+    img = Image.new("RGBA", layers["full"].size, (0, 0, 0, 0))
+    parts = ["full"] if n == 1 else [f"m{n}_{i}" for i in range(n)]
+    for part, c in zip(parts, colors):
+        img.alpha_composite(tint(layers[part], c))
+    img.alpha_composite(layers["fixed"])
+    return img
 
 
 def main():
@@ -157,6 +234,32 @@ def main():
         g.save(f"{OUT}/golden_{suffix}.png")
         made[suffix] = g
         print("made", f"golden_{suffix}.png", g.size)
+
+    # ore infusions
+    os.makedirs(INFUSED_OUT, exist_ok=True)
+    infused = {}
+    for fid, texname, _name in INFUSE_FOODS:
+        container = tex(CONTAINER[fid]) if fid in CONTAINER else None
+        layers = infused_layers(tex(texname), container)
+        for part, im in layers.items():
+            im.save(f"{INFUSED_OUT}/{fid}_{part}.png")
+        infused[fid] = layers
+    print("made infused layers for", len(infused), "foods")
+
+    color = {m: c for m, _n, c in MATERIALS}
+    rows = [[m] for m, _n, _c in MATERIALS] + [
+        ["diamond", "redstone"], ["emerald", "lapis"], ["iron", "coal"], ["copper", "quartz"],
+        ["gold", "redstone", "diamond"], ["netherite", "quartz", "copper"], ["lapis", "emerald", "redstone"]]
+    cell = 64
+    pad = 8
+    sheet = Image.new("RGBA", (len(INFUSE_FOODS) * (cell + pad) + pad, len(rows) * (cell + pad) + pad),
+                      (139, 139, 139, 255))
+    for r, mats in enumerate(rows):
+        for c, (fid, _t, _n) in enumerate(INFUSE_FOODS):
+            im = render(infused[fid], [color[m] for m in mats]).resize((cell, cell), Image.NEAREST)
+            sheet.alpha_composite(im, (pad + c * (cell + pad), pad + r * (cell + pad)))
+    os.makedirs("build", exist_ok=True)
+    sheet.save("build/infusion-preview.png")
 
     # mod icon: the golden steak, scaled up with sharp pixels
     made["steak"].resize((128, 128), Image.NEAREST).save(ICON)

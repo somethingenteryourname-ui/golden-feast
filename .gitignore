@@ -9,3 +9,4 @@ run/
 src/main/resources/assets/goldenfeast/textures/item/*.png
 src/main/resources/assets/goldenfeast/icon.png
 __pycache__/
+src/main/resources/assets/goldenfeast/textures/item/infused/*.png

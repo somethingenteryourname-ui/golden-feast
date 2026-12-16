@@ -8,7 +8,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(__file__))
-from foods import FOODS, POWERS  # noqa: E402
+from foods import FOODS, POWERS, INFUSE_FOODS, MATERIALS, INFUSE_PARTS  # noqa: E402
 
 NS = "goldenfeast"
 RES = "src/main/resources"
@@ -90,6 +90,36 @@ def main():
     for pid, (title, desc) in POWERS.items():
         lang[f"power.{NS}.{pid}"] = title
         lang[f"power.{NS}.{pid}.desc"] = desc
+    # ---- ore infusions ----
+    write(f"{DATA}/recipe/infusion.json", {"type": f"{NS}:infusion", "category": "misc"})
+    for fid, _tex, name in INFUSE_FOODS:
+        for part in INFUSE_PARTS:
+            write(f"{ASSETS}/models/item/infused/{fid}_{part}.json",
+                  {"parent": "minecraft:item/generated",
+                   "textures": {"layer0": f"{NS}:item/infused/{fid}_{part}"}})
+
+        def tinted(part, i):
+            return {"type": "minecraft:model", "model": f"{NS}:item/infused/{fid}_{part}",
+                    "tints": [{"type": "minecraft:custom_model_data", "index": i, "default": 0xFFFFFF}]}
+        fixed = {"type": "minecraft:model", "model": f"{NS}:item/infused/{fid}_fixed"}
+        one = {"type": "minecraft:composite", "models": [tinted("full", 0), fixed]}
+        two = {"type": "minecraft:composite", "models": [tinted("m2_0", 0), tinted("m2_1", 1), fixed]}
+        three = {"type": "minecraft:composite",
+                 "models": [tinted("m3_0", 0), tinted("m3_1", 1), tinted("m3_2", 2), fixed]}
+        write(f"{ASSETS}/items/infused_{fid}.json", {"model": {
+            "type": "minecraft:select", "property": "minecraft:custom_model_data", "index": 0,
+            "cases": [{"when": "2", "model": two}, {"when": "3", "model": three}],
+            "fallback": one}})
+        lang[f"item.{NS}.infused_{fid}"] = f"Infused {name}"
+        lang[f"food.{NS}.{fid}"] = name
+    for mid, mname, _c in MATERIALS:
+        lang[f"material.{NS}.{mid}"] = mname
+    lang[f"name.{NS}.infused"] = "%s %s"
+    lang[f"name.{NS}.infused_enchanted"] = "Enchanted %s %s"
+    lang[f"tooltip.{NS}.experience"] = "+%s Experience"
+    lang[f"tooltip.{NS}.alloy"] = "Triple alloy bonus"
+    lang[f"itemGroup.{NS}"] = "Golden Feast"
+
     write(f"{ASSETS}/lang/en_us.json", lang)
 
     # sanity check: every item the Java code registers has a name, model and recipe
@@ -98,6 +128,9 @@ def main():
     expected = {s for s, *_ in FOODS} | {"carrot"}
     if ids != expected:
         sys.exit(f"Java and tools/foods.py disagree: {sorted(ids ^ expected)}")
+    mat_java = re.findall(r'^    ([A-Z]+)\("([a-z]+)"', open("src/main/java/dev/goldenfeast/Material.java").read(), re.M)
+    if [m for _, m in mat_java] != [m for m, *_ in MATERIALS]:
+        sys.exit("Material.java and tools/foods.py MATERIALS disagree")
     print(f"ok: {len([k for k in lang if k.startswith('item.')])} items")
 
 

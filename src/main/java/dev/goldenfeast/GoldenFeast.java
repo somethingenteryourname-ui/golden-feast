@@ -3,6 +3,7 @@ package dev.goldenfeast;
 import java.util.Set;
 
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
 import net.fabricmc.fabric.api.loot.v3.LootTableEvents;
 import net.minecraft.item.Item;
@@ -14,7 +15,13 @@ import net.minecraft.loot.LootTables;
 import net.minecraft.loot.condition.RandomChanceLootCondition;
 import net.minecraft.loot.entry.ItemEntry;
 import net.minecraft.loot.provider.number.ConstantLootNumberProvider;
+import net.minecraft.item.ItemStack;
+import net.minecraft.recipe.SpecialCraftingRecipe;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
 import net.minecraft.registry.RegistryKey;
+import net.minecraft.text.Text;
+import net.minecraft.util.Identifier;
 
 public class GoldenFeast implements ModInitializer {
     public static final String MOD_ID = "goldenfeast";
@@ -34,6 +41,21 @@ public class GoldenFeast implements ModInitializer {
     @Override
     public void onInitialize() {
         GoldenFoods.init();
+        InfusedFoods.init();
+
+        // the ore infusion crafting recipe (data/goldenfeast/recipe/infusion.json uses it)
+        InfusionRecipe.SERIALIZER = Registry.register(Registries.RECIPE_SERIALIZER,
+            Identifier.of(MOD_ID, "infusion"), new SpecialCraftingRecipe.SpecialRecipeSerializer<>(InfusionRecipe::new));
+
+        // our own creative tab with every golden food and every single-ore infusion
+        Registry.register(Registries.ITEM_GROUP, Identifier.of(MOD_ID, "golden_feast"), FabricItemGroup.builder()
+            .displayName(Text.translatable("itemGroup.goldenfeast"))
+            .icon(() -> new ItemStack(GoldenFoods.ENCHANTED.get(0)))
+            .entries((context, entries) -> {
+                for (Item item : GoldenFoods.ALL) entries.add(item);
+                for (ItemStack stack : InfusedFoods.creativeStacks()) entries.add(stack);
+            })
+            .build());
 
         // creative tab: right after the vanilla enchanted golden apple
         ItemGroupEvents.modifyEntriesEvent(ItemGroups.FOOD_AND_DRINK).register(entries ->

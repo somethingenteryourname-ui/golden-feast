@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "goldenfeast:item/infused/rotten_flesh_m2_0"
+  }
+}

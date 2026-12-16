@@ -2,7 +2,7 @@ name: Build Golden Feast
 
 on:
   push:
-    branches-ignore: [build-log]
+    branches-ignore: [build-log, dump, mc-sources]
   workflow_dispatch:
 
 permissions:
@@ -60,6 +60,7 @@ jobs:
           cp "$GITHUB_WORKSPACE/build.log" . 2>/dev/null || echo "no log" > build.log
           cp "$GITHUB_WORKSPACE/textures.log" . 2>/dev/null || true
           cp "$GITHUB_WORKSPACE/build/texture-preview.png" . 2>/dev/null || true
+          cp "$GITHUB_WORKSPACE/build/infusion-preview.png" . 2>/dev/null || true
           echo "${{ github.sha }} ${{ job.status }}" > status.txt
           mkdir -p jar && cp "$GITHUB_WORKSPACE"/build/libs/*.jar jar/ 2>/dev/null || true
           rm -f jar/*-sources.jar

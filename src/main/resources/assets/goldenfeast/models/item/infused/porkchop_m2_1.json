@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "goldenfeast:item/infused/porkchop_m2_1"
+  }
+}

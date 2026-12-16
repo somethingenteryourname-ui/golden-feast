@@ -30,13 +30,13 @@ public class GoldenFoodItem extends Item {
             if (power != null) {
                 power.apply(serverWorld, user);
             }
-            sparkle(serverWorld, user);
+            sparkle(serverWorld, user, enchanted);
         }
         return result;
     }
 
     /** A little golden shimmer when you finish eating, brighter for enchanted foods. */
-    private void sparkle(ServerWorld world, LivingEntity user) {
+    static void sparkle(ServerWorld world, LivingEntity user, boolean enchanted) {
         double x = user.getX(), y = user.getY() + user.getHeight() * 0.6, z = user.getZ();
         world.spawnParticles(ParticleTypes.WAX_ON, x, y, z, enchanted ? 18 : 7, 0.35, 0.45, 0.35, 0.4);
         if (enchanted) {

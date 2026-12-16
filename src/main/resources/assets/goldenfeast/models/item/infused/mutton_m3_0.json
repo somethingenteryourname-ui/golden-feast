@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "goldenfeast:item/infused/mutton_m3_0"
+  }
+}

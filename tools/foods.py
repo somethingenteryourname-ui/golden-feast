@@ -48,3 +48,26 @@ POWERS = {
     "ender_blink": ("Power: Ender Blink", "Teleports you where you look (48 blocks)"),
     "purify": ("Power: Purify", "Cures every bad effect"),
 }
+
+# foods that can be ore-infused: every food above, plus apple and carrot
+# (vanilla already has their golden versions). (id, vanilla texture, English name)
+INFUSE_FOODS = [("apple", "apple", "Apple")] + \
+    [(s, t, n) for s, _b, t, n, _tier in FOODS[:2]] + [("carrot", "carrot", "Carrot")] + \
+    [(s, t, n) for s, _b, t, n, _tier in FOODS[2:]]
+
+# ores, in the same order as Material.java, with their tint colours
+MATERIALS = [
+    ("gold", "Gold", 0xFFD94A),
+    ("iron", "Iron", 0xE4E6EA),
+    ("copper", "Copper", 0xF4A070),
+    ("coal", "Coal", 0x7A7A84),
+    ("redstone", "Redstone", 0xFF4A3C),
+    ("lapis", "Lapis", 0x5C84FF),
+    ("quartz", "Quartz", 0xFFF6EC),
+    ("emerald", "Emerald", 0x5CF58E),
+    ("diamond", "Diamond", 0x8CF6EE),
+    ("netherite", "Netherite", 0x9E8A93),
+]
+
+# texture layers per infused food: one full layer, 2 bands, 3 bands, and the untinted rest
+INFUSE_PARTS = ["full", "m2_0", "m2_1", "m3_0", "m3_1", "m3_2", "fixed"]
