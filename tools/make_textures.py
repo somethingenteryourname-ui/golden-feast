@@ -59,7 +59,10 @@ def ramp(t):
 
 
 def lum(p):
-    return (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) / 255.0
+    # mix of perceived brightness and the strongest channel, so bright reds
+    # (melon, berries) don't turn into dark gold
+    l = (0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2]) / 255.0
+    return 0.5 * l + 0.5 * max(p[0], p[1], p[2]) / 255.0
 
 
 def gild(img, container=None):
