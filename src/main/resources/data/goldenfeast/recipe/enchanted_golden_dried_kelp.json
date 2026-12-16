@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_ingot",
+    "X": "goldenfeast:golden_dried_kelp"
+  },
+  "result": {
+    "id": "goldenfeast:enchanted_golden_dried_kelp",
+    "count": 1
+  }
+}

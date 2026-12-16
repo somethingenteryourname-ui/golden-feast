@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_ingot",
+    "X": "minecraft:golden_carrot"
+  },
+  "result": {
+    "id": "goldenfeast:enchanted_golden_carrot",
+    "count": 1
+  }
+}

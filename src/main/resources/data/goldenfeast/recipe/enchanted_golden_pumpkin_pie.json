@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_block",
+    "X": "goldenfeast:golden_pumpkin_pie"
+  },
+  "result": {
+    "id": "goldenfeast:enchanted_golden_pumpkin_pie",
+    "count": 1
+  }
+}

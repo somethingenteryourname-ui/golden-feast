@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_block",
+    "X": "goldenfeast:golden_bread"
+  },
+  "result": {
+    "id": "goldenfeast:enchanted_golden_bread",
+    "count": 1
+  }
+}

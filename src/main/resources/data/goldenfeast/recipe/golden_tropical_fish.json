@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_nugget",
+    "X": "minecraft:tropical_fish"
+  },
+  "result": {
+    "id": "goldenfeast:golden_tropical_fish",
+    "count": 1
+  }
+}

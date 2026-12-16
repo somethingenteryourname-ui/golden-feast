@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_nugget",
+    "X": "minecraft:pufferfish"
+  },
+  "result": {
+    "id": "goldenfeast:golden_pufferfish",
+    "count": 1
+  }
+}

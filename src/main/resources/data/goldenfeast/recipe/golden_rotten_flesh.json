@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_nugget",
+    "X": "minecraft:rotten_flesh"
+  },
+  "result": {
+    "id": "goldenfeast:golden_rotten_flesh",
+    "count": 1
+  }
+}

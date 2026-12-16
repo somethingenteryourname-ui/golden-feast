@@ -1,0 +1,11 @@
+.gradle/
+build/
+out/
+run/
+*.iml
+.idea/
+
+# made by tools/make_textures.py during the build
+src/main/resources/assets/goldenfeast/textures/item/*.png
+src/main/resources/assets/goldenfeast/icon.png
+__pycache__/

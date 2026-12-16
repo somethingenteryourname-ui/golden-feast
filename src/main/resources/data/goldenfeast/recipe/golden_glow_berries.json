@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_nugget",
+    "X": "minecraft:glow_berries"
+  },
+  "result": {
+    "id": "goldenfeast:golden_glow_berries",
+    "count": 1
+  }
+}

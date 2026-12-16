@@ -1,0 +1,17 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "pattern": [
+    "###",
+    "#X#",
+    "###"
+  ],
+  "key": {
+    "#": "minecraft:gold_ingot",
+    "X": "minecraft:chorus_fruit"
+  },
+  "result": {
+    "id": "goldenfeast:golden_chorus_fruit",
+    "count": 1
+  }
+}

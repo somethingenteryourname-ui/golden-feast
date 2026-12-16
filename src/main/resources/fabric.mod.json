@@ -1,0 +1,20 @@
+{
+  "schemaVersion": 1,
+  "id": "goldenfeast",
+  "version": "${version}",
+  "name": "Golden Feast",
+  "description": "Turn almost any food into a golden and an enchanted golden version, each with its own effects and powers. Textures are made from the vanilla ones so they fit right in.",
+  "authors": ["Vorinity_"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/goldenfeast/icon.png",
+  "environment": "*",
+  "entrypoints": {
+    "main": ["dev.goldenfeast.GoldenFeast"]
+  },
+  "depends": {
+    "fabricloader": ">=0.17.0",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
