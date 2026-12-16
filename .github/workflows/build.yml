@@ -2,7 +2,7 @@ name: Build Golden Feast
 
 on:
   push:
-    branches-ignore: [build-log]
+    branches-ignore: [build-log, dump, mc-sources]
   workflow_dispatch:
 
 permissions:
